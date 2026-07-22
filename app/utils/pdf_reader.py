@@ -8,7 +8,6 @@ def extract_text(pdf_path):
     text = ""
 
     for page in document:
-
         text += page.get_text()
 
     document.close()

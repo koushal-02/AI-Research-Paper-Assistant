@@ -3,49 +3,294 @@
 
 <head>
 
-    <title>Paper Uploaded</title>
+    <title>Paper Analysis</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
 
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-5">
+<nav>
 
-<div class="card shadow-lg p-5">
+    <div class="logo">
 
-<h2 class="text-success">
+        📄 AI Research Assistant
 
-✅ Paper Uploaded Successfully
+    </div>
 
-</h2>
+</nav>
+<div class="hero">
 
-<hr>
+    <h1>{{ analysis.title }}</h1>
 
-<h4>Uploaded File</h4>
+    <p>
 
-<p>{{ filename }}</p>
+        AI-generated research paper analysis
 
-<hr>
-
-<h4>Extracted Text</h4>
-
-<div class="border rounded p-3 bg-white">
-
-<pre style="white-space: pre-wrap;">{{ text }}</pre>
+    </p>
 
 </div>
 
-<a href="/" class="btn btn-primary mt-4">
 
-Upload Another Paper
+<div class="container">
+
+<h1>Paper Analysis</h1>
+
+<div class="top-grid">
+
+<div class="card">
+
+<h2>📄 Title</h2>
+
+<p>{{ analysis.title }}</p>
+
+</div>
+
+<div class="card">
+
+<h2>👨‍💻 Authors</h2>
+
+<p>{{ analysis.authors }}</p>
+
+</div>
+
+<div class="card">
+
+<h2>📅 Published</h2>
+
+<p>{{ analysis.published }}</p>
+
+</div>
+
+</div>
+
+
+
+<div class="stats-grid">
+
+<div class="stat">
+
+<h3>{{ pages }}</h3>
+
+<p>Pages</p>
+
+</div>
+
+<div class="stat">
+
+<h3>{{ words }}</h3>
+
+<p>Words</p>
+
+</div>
+
+<div class="stat">
+
+<h3>{{ reading_time }}</h3>
+
+<p>Minutes</p>
+
+</div>
+
+</div>
+
+
+
+<div class="analysis-card">
+
+<h2>📝 Executive Summary</h2>
+
+<p>
+
+{{ analysis.summary }}
+
+</p>
+
+</div>
+
+
+
+<div class="analysis-card">
+
+<h2>🚀 Key Contributions</h2>
+
+{% if analysis.contributions is iterable and analysis.contributions is not string %}
+
+<ul>
+
+{% for item in analysis.contributions %}
+
+<li>{{ item }}</li>
+
+{% endfor %}
+
+</ul>
+
+{% else %}
+
+<p>{{ analysis.contributions }}</p>
+
+{% endif %}
+
+</div>
+
+
+
+<div class="analysis-card">
+
+<h2>⚙️ Methodology</h2>
+
+{% if analysis.methodology is iterable and analysis.methodology is not string %}
+
+<ul>
+
+{% for item in analysis.methodology %}
+
+<li>{{ item }}</li>
+
+{% endfor %}
+
+</ul>
+
+{% else %}
+
+<p>{{ analysis.methodology }}</p>
+
+{% endif %}
+
+</div>
+
+
+
+<div class="analysis-card">
+
+<h2>✅ Advantages</h2>
+
+{% if analysis.advantages is iterable and analysis.advantages is not string %}
+
+<ul>
+
+{% for item in analysis.advantages %}
+
+<li>{{ item }}</li>
+
+{% endfor %}
+
+</ul>
+
+{% else %}
+
+<p>{{ analysis.advantages }}</p>
+
+{% endif %}
+
+</div>
+
+
+
+<div class="analysis-card">
+
+<h2>⚠️ Limitations</h2>
+
+{% if analysis.limitations is iterable and analysis.limitations is not string %}
+
+<ul>
+
+{% for item in analysis.limitations %}
+
+<li>{{ item }}</li>
+
+{% endfor %}
+
+</ul>
+
+{% else %}
+
+<p>{{ analysis.limitations }}</p>
+
+{% endif %}
+
+</div>
+
+
+
+<div class="analysis-card">
+
+<h2>🔮 Future Work</h2>
+
+{% if analysis.future_work is iterable and analysis.future_work is not string %}
+
+<ul>
+
+{% for item in analysis.future_work %}
+
+<li>{{ item }}</li>
+
+{% endfor %}
+
+</ul>
+
+{% else %}
+
+<p>{{ analysis.future_work }}</p>
+
+{% endif %}
+
+</div>
+<!-- ================= AI CHAT ================= -->
+
+<div class="analysis-card">
+
+<h2>💬 Ask AI About This Paper</h2>
+
+<p style="margin-bottom:20px;">
+Ask any question about the uploaded paper. The AI will answer using only the paper's contents.
+</p>
+
+<div id="chatBox">
+
+<div class="ai-msg">
+👋 Hello! Ask me anything about this research paper.
+</div>
+
+</div>
+
+<form id="chatForm">
+
+<input
+id="question"
+type="text"
+placeholder="Example: Explain the methodology in simple words..."
+required>
+
+<button type="submit">
+
+Send 🚀
+
+</button>
+
+</form>
+
+</div>
+
+<!-- ================= BACK BUTTON ================= -->
+
+<div style="text-align:center;margin:40px 0;">
+
+<a href="/">
+
+<button class="back-btn">
+
+⬅ Analyze Another Paper
+
+</button>
 
 </a>
 
 </div>
 
-</div>
+<script src="/static/js/script.js"></script>
 
 </body>
 
