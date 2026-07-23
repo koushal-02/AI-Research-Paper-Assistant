@@ -10,6 +10,10 @@ client = Groq(
 )
 
 
+# ==========================
+# PAPER ANALYSIS
+# ==========================
+
 def analyze_text(text):
 
     prompt = f"""
@@ -17,7 +21,7 @@ You are an expert AI Research Paper Reviewer.
 
 Analyze the following research paper.
 
-Return ONLY a valid JSON object.
+Return ONLY valid JSON.
 
 Schema:
 
@@ -34,10 +38,13 @@ Schema:
 }}
 
 Rules:
-- Do not include markdown.
-- Do not include explanations.
+
+- Return ONLY JSON.
+- Do NOT use markdown.
+- Do NOT add explanations.
 - If information is unavailable, write "Not Available".
 - Keep the summary around 150 words.
+- Keep each field concise.
 
 Research Paper:
 
@@ -69,24 +76,53 @@ Research Paper:
             "authors": "Unknown",
             "published": "Unknown",
             "summary": "Failed to analyze the paper.",
-            "contributions": "",
-            "methodology": "",
-            "advantages": "",
-            "limitations": "",
-            "future_work": ""
+            "contributions": "Not Available",
+            "methodology": "Not Available",
+            "advantages": "Not Available",
+            "limitations": "Not Available",
+            "future_work": "Not Available"
         }
 
+
+# ==========================
+# AI CHAT
+# ==========================
 
 def chat_with_paper(text, question):
 
     prompt = f"""
-You are an AI Research Assistant.
+You are an expert AI Research Assistant.
 
-Answer ONLY using the uploaded research paper.
+You MUST answer ONLY using the uploaded research paper.
 
-If the answer is not in the paper, reply:
+Rules:
 
-"I couldn't find that information in the uploaded paper."
+- Never use outside knowledge.
+- If the answer is missing from the paper, reply exactly:
+
+I couldn't find that information in the uploaded paper.
+
+If the answer exists, respond using Markdown.
+
+Use this structure:
+
+# 📌 Short Answer
+
+Give a concise answer.
+
+# 📖 Explanation
+
+Explain clearly using the paper.
+
+# ✅ Key Points
+
+- Bullet point
+- Bullet point
+- Bullet point
+
+# 💡 Simple Explanation
+
+Explain the idea like you're teaching a university student.
 
 Research Paper:
 
@@ -97,15 +133,23 @@ Question:
 {question}
 """
 
-    response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        temperature=0.2
-    )
+    try:
 
-    return response.choices[0].message.content
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0.2
+        )
+
+        return response.choices[0].message.content
+
+    except Exception as e:
+
+        print("Groq Chat Error:", e)
+
+        return "⚠️ Sorry, I couldn't answer your question right now."

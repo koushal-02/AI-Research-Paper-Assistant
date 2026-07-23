@@ -1,135 +1,219 @@
+// ========================================
+// UPLOAD PAGE
+// ========================================
+
 const dropZone = document.getElementById("dropZone");
 
-const fileInput = document.getElementById("paper");
+if (dropZone) {
 
-const filename = document.getElementById("filename");
+    const fileInput = document.getElementById("paper");
+    const filename = document.getElementById("filename");
+    const form = document.getElementById("uploadForm");
+    const loading = document.getElementById("loading");
+    const loadingText = document.getElementById("loadingText");
 
-dropZone.addEventListener("click", () => {
+    dropZone.addEventListener("click", () => {
+        fileInput.click();
+    });
 
-    fileInput.click();
+    fileInput.addEventListener("change", () => {
+        if (fileInput.files.length) {
+            filename.innerHTML = "📄 " + fileInput.files[0].name;
+        }
+    });
 
-});
+    dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("drag");
+    });
 
-fileInput.addEventListener("change", () => {
+    dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("drag");
+    });
 
-    if(fileInput.files.length){
+    dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("drag");
 
-        filename.innerHTML="📄 "+fileInput.files[0].name;
+        fileInput.files = e.dataTransfer.files;
+
+        if (fileInput.files.length) {
+            filename.innerHTML = "📄 " + fileInput.files[0].name;
+        }
+    });
+
+    if (form) {
+
+        form.addEventListener("submit", () => {
+
+            if (!loading) return;
+
+            loading.style.display = "flex";
+
+            const messages = [
+                "📄 Uploading PDF...",
+                "📖 Extracting text...",
+                "🧠 Understanding paper...",
+                "⚙️ Analyzing methodology...",
+                "✨ Generating summary...",
+                "🚀 Preparing dashboard..."
+            ];
+
+            let i = 0;
+
+            loadingText.innerHTML = messages[0];
+
+            setInterval(() => {
+                i = (i + 1) % messages.length;
+                loadingText.innerHTML = messages[i];
+            }, 1700);
+
+        });
 
     }
 
-});
-
-
-dropZone.addEventListener("dragover",(e)=>{
-
-    e.preventDefault();
-
-    dropZone.classList.add("drag");
-
-});
-
-
-dropZone.addEventListener("dragleave",()=>{
-
-    dropZone.classList.remove("drag");
-
-});
-
-
-dropZone.addEventListener("drop",(e)=>{
-
-    e.preventDefault();
-
-    dropZone.classList.remove("drag");
-
-    fileInput.files=e.dataTransfer.files;
-
-    filename.innerHTML="📄 "+fileInput.files[0].name;
-
-});
+}
 
 
 
-const form=document.getElementById("uploadForm");
+// ========================================
+// AI CHAT
+// ========================================
 
-const loading=document.getElementById("loading");
-
-const loadingText=document.getElementById("loadingText");
-
-form.addEventListener("submit",()=>{
-
-loading.style.display="flex";
-
-const messages=[
-
-"Uploading PDF...",
-
-"Extracting text...",
-
-"Understanding paper...",
-
-"Finding methodology...",
-
-"Generating summary...",
-
-"Preparing dashboard..."
-
-];
-
-let i=0;
-
-setInterval(()=>{
-
-i=(i+1)%messages.length;
-
-loadingText.innerHTML=messages[i];
-
-},1800);
-
-});
 const chatForm = document.getElementById("chatForm");
 
-if(chatForm){
+if (chatForm) {
 
-chatForm.addEventListener("submit", async function(e){
+    const input = document.getElementById("question");
+    const chatBox = document.getElementById("chatBox");
+    const button = chatForm.querySelector("button");
 
-e.preventDefault();
+    chatForm.addEventListener("submit", async function (e) {
 
-const question = document.getElementById("question").value;
+        e.preventDefault();
 
-const chatBox = document.getElementById("chatBox");
+        const question = input.value.trim();
 
-chatBox.innerHTML += `
-<div class="user-msg">
-<b>You:</b> ${question}
-</div>
-`;
+        if (!question) return;
 
-const formData = new FormData();
+        // --------------------
+        // User Bubble
+        // --------------------
 
-formData.append("question", question);
+        chatBox.innerHTML += `
+            <div class="user-msg">
+                <strong>🧑 You</strong><br><br>
+                ${question}
+            </div>
+        `;
 
-const response = await fetch("/chat",{
+        input.value = "";
 
-method:"POST",
+        // --------------------
+        // AI Typing Bubble
+        // --------------------
 
-body:formData
+        const aiBubble = document.createElement("div");
 
-});
+        aiBubble.className = "ai-msg";
 
-const data = await response.json();
+        aiBubble.innerHTML = `
+            <strong>🤖 AI Assistant</strong>
+            <br><br>
+            ⏳ Thinking...
+        `;
 
-chatBox.innerHTML += `
-<div class="ai-msg">
-<b>AI:</b> ${data.answer}
-</div>
-`;
+        chatBox.appendChild(aiBubble);
 
-document.getElementById("question").value="";
+        chatBox.scrollTop = chatBox.scrollHeight;
 
-chatBox.scrollTop = chatBox.scrollHeight;
+        button.disabled = true;
+        button.innerHTML = "Thinking...";
 
-});
+        try {
+
+            const formData = new FormData();
+            formData.append("question", question);
+
+            const response = await fetch("/chat", {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error("Server returned " + response.status);
+            }
+
+            const data = await response.json();
+
+            const answer = data.answer || "No response received.";
+
+            aiBubble.innerHTML = `
+                <div class="chat-header">
+                    🤖 AI Assistant
+                </div>
+
+                <div class="chat-content">
+                    ${typeof marked !== "undefined"
+                        ? marked.parse(answer)
+                        : answer.replace(/\n/g, "<br>")}
+                </div>
+
+                <button class="copy-btn">
+                    📋 Copy
+                </button>
+            `;
+
+            const copyBtn = aiBubble.querySelector(".copy-btn");
+
+            copyBtn.addEventListener("click", () => {
+
+                navigator.clipboard.writeText(answer);
+
+                copyBtn.innerHTML = "✅ Copied";
+
+                setTimeout(() => {
+                    copyBtn.innerHTML = "📋 Copy";
+                }, 2000);
+
+            });
+
+        }
+
+        catch (err) {
+
+            console.error(err);
+
+            aiBubble.innerHTML = `
+                <strong>🤖 AI Assistant</strong>
+                <br><br>
+                ⚠️ Sorry, something went wrong while contacting the AI.
+            `;
+
+        }
+
+        finally {
+
+            button.disabled = false;
+            button.innerHTML = "Send 🚀";
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+        }
+
+    });
+
+    // Press Enter to send
+    input.addEventListener("keydown", function (e) {
+
+        if (e.key === "Enter" && !e.shiftKey) {
+
+            e.preventDefault();
+
+            chatForm.requestSubmit();
+
+        }
+
+    });
 
 }
